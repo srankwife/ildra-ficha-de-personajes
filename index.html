@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ILDRA</title>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+<style>
+:root {
+  --gold: #d4a843;
+  --gold-light: #f0c96a;
+  --gold-dim: #8a6830;
+  --gold-bright: #ffe080;
+  --crimson: #a01c1c;
+  --crimson-light: #e03030;
+  --darker: #090705;
+  --dark: #0f0c08;
+  --smoke: #1e1810;
+  --card-bg: #0e0b07;
+  --text: #e8c870;
+  --text-bright: #f5dfa0;
+  --text-dim: #9a7e48;
+  --border: #3a2a10;
+  --border-bright: #5a4020;
+  --green: #7ec8a0;
+  --blue: #60a8e0;
+  --purple: #c87ae0;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-label: 'Trebuchet MS', Verdana, sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--darker);
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px 64px;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(160,28,28,0.10) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 85%, rgba(212,168,67,0.07) 0%, transparent 45%);
+}
+
+/* ── HEADER ── */
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 900;
+  color: var(--gold-bright);
+  letter-spacing: 0.28em;
+  text-align: center;
+  margin-bottom: 2px;
+  text-shadow: 0 0 24px rgba(255,224,128,0.55), 0 3px 8px rgba(0,0,0,1);
+}
+.page-subtitle {
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.38em;
+  color: var(--gold-dim);
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  opacity: 0.9;
+}
+.page-divider {
+  width: 320px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 0 auto 28px;
+  opacity: 0.55;
+}
+
+/* ── MODE SELECTOR (Generador vs Manual) ── */
+.ficha-mode-selector {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.ficha-mode-btn {
+  flex: 1;
+  padding: 12px 0;
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  border: 1px solid var(--border-bright);
+  cursor: pointer;
+  color: var(--text-dim);
+  background: var(--smoke);
+  transition: all 0.2s;
+  clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  user-select: none;
+  text-transform: uppercase;
+  text-align: center;
+}
+.ficha-mode-btn:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+.ficha-mode-btn.active {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(212,168,67,0.12);
+  box-shadow: 0 0 14px rgba(212,168,67,0.18);
+}
+.ficha-mode-desc {
+  width: 100%;
+  max-width: 520px;
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  font-style: italic;
+  text-align: center;
+  margin-bottom: 14px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+/* ── FORM CARD WRAPPER ── */
+.form-wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── SECTION BLOCK ── */
+.section-block {
+  background: linear-gradient(160deg,#120f08 0%,#0d0a05 60%,#100d07 100%);
+  border: 1px solid var(--border-bright);
+  padding: 18px 20px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 0 40px rgba(0,0,0,0.85), inset 0 1px 0 rgba(212,168,67,0.10);
+  position: relative;
+}
+
+.section-header {
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.section-header::before,
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold-dim));
+  opacity: 0.45;
+}
+.section-header::after {
+  background: linear-gradient(to left, transparent, var(--gold-dim));
+}
+
+/* ── FIELD ── */
+.field-block { margin-bottom: 12px; }
+.field-label {
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field-label .lbl-sym { color: var(--gold); font-size: 0.75rem; }
+
+.field-input,
+.field-textarea,
+.field-select {
+  width: 100%;
+  background: rgba(212,168,67,0.05);
+  border: none;
+  border-left: 2px solid var(--gold-dim);
+  border-bottom: 1px solid rgba(212,168,67,0.12);
+  color: var(--text-bright);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  resize: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.field-input:focus,
+.field-textarea:focus,
+.field-select:focus {
+  border-left-color: var(--gold);
+  background: rgba(212,168,67,0.09);
+}
+.field-input::placeholder,
+.field-textarea::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 0.8rem;
+}
+.field-select option {
+  background: #130f08;
+  color: var(--text-bright);
+}
+
+.char-counter {
+  font-family: var(--font-label);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  text-align: right;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+.char-counter.warn { color: #f0c030; opacity:1; }
+.char-counter.over { color: var(--crimson-light); opacity:1; }
+.exporting .char-counter { display: none !important; }
+.exporting .export-hide { display: none !important; }
+
+/* ── PHOTO UPLOAD ── */
+.photo-zone {
+  width: 100%;
+  height: 150px;
+  border: 1px dashed var(--border-bright);
+  background: repeating-linear-gradient(45deg,rgba(212,168,67,0.03) 0,rgba(212,168,67,0.03) 1px,transparent 1px,transparent 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s;
+  position: relative;
+  margin-bottom: 4px;
+}
+.photo-zone:hover { border-color: var(--gold-dim); }
+.photo-zone img { width:100%; height:100%; object-fit:cover; display:none; }
+.photo-ph {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.62rem;
+  font-style: italic;
+  font-family: var(--font-label);
+  line-height: 1.5;
+}
+.photo-ph-sym { font-size: 1.4rem; color: var(--gold-dim); opacity: 0.5; margin-bottom: 4px; }
+.photo-remove {
+  position: absolute;
+  top: 5px; right: 7px;
+  font-family: var(--font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--crimson-light);
+  cursor: pointer;
+  opacity: 0.7;
+  display: none;
+  background: rgba(0,0,0,0.7);
+  padding: 2px 6px;
+  border: 1px solid rgba(160,28,28,0.4);
+}
+.photo-remove:hover { opacity:1; }
+#photoInput { display:none; }
+
+/* ── SELECTORS / CHIPS ── */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.chip {
+  padding: 4px 12px;
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--border-bright);
+  cursor: pointer;
+  color: var(--text-dim);
+  background: var(--smoke);
+  transition: all 0.18s;
+  clip-path: polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);
+  user-select: none;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+.chip.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212,168,67,0.10);
+  box-shadow: 0 0 8px rgba(212,168,67,0.15);
+}
+.chip:active { transform: translateY(1px); }
+
+/* ── ATTRIBUTE SECTION ── */
+.attr-mode-toggle {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  padding: 5px 14px;
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  border: 1px solid var(--border-bright);
+  cursor: pointer;
+  color: var(--text-dim);
+  background: var(--smoke);
+  transition: all 0.18s;
+  clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  user-select: none;
+  text-transform: uppercase;
+}
+.mode-btn:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+.mode-btn.active {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(212,168,67,0.12);
+}
+.mode-btn:active { transform: translateY(1px); }
+
+.attr-info {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.55;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+/* Dice roll panel */
+.dice-panel { display: none; }
+.dice-panel.show { display: block; }
+.manual-panel { display: none; }
+.manual-panel.show { display: block; }
+
+.roll-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  margin-bottom: 12px;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #0a0800;
+  background: linear-gradient(135deg,#f0ca70,#d4a843,#a07828);
+  border: none;
+  cursor: pointer;
+  clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  box-shadow: 0 0 16px rgba(212,168,67,0.30);
+  transition: all 0.2s;
+}
+.roll-btn:hover { box-shadow: 0 0 26px rgba(212,168,67,0.50); transform: translateY(-1px); }
+.roll-btn:active { transform: translateY(1px); box-shadow: 0 0 8px rgba(212,168,67,0.20); }
+.roll-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.roll-results {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: none;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+.roll-results.show { display: block; }
+.roll-result-title {
+  color: var(--gold-dim);
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.roll-pools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.roll-pool {
+  background: rgba(212,168,67,0.07);
+  border: 1px solid rgba(212,168,67,0.18);
+  padding: 4px 10px;
+  font-size: 0.65rem;
+  color: var(--gold-light);
+  letter-spacing: 0.06em;
+}
+.roll-pool span { color: var(--gold-bright); font-weight: 700; }
+.assign-note {
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* Assign dropdowns */
+.attr-assign-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.attr-assign-item {}
+.attr-assign-label {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.attr-assign-select {
+  width: 100%;
+  background: rgba(212,168,67,0.06);
+  border: none;
+  border-left: 2px solid var(--gold-dim);
+  border-bottom: 1px solid rgba(212,168,67,0.12);
+  color: var(--text-bright);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  padding: 5px 8px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  appearance: none;
+  cursor: pointer;
+}
+.attr-assign-select:focus {
+  border-left-color: var(--gold);
+  background: rgba(212,168,67,0.09);
+}
+.attr-assign-select option {
+  background: #130f08;
+  color: var(--text-bright);
+}
+
+/* Manual inputs — fix for number input on desktop */
+.attr-manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.attr-manual-item {}
+.attr-manual-label {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.attr-num {
+  width: 100%;
+  background: rgba(212,168,67,0.06);
+  border: none;
+  border-left: 2px solid var(--gold-dim);
+  border-bottom: 1px solid rgba(212,168,67,0.12);
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  padding: 5px 10px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  -moz-appearance: textfield;
+  text-align: center;
+  /* Use text type to avoid browser increment/spinners causing issues */
+  -webkit-appearance: none;
+}
+.attr-num::-webkit-outer-spin-button,
+.attr-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.attr-num:focus { border-left-color: var(--gold); background: rgba(212,168,67,0.09); }
+
+/* ── COIN FLIP ── */
+.coin-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.coin-container {
+  perspective: 700px;
+  width: 80px;
+  height: 80px;
+  cursor: pointer;
+}
+.coin-container.flipping .coin-inner {
+  animation: coinFlip 0.9s ease-out forwards;
+}
+@keyframes coinFlip {
+  0%   { transform: rotateY(0deg); }
+  40%  { transform: rotateY(900deg); }
+  70%  { transform: rotateY(1440deg); }
+  100% { transform: rotateY(var(--final-rot, 1800deg)); }
+}
+.coin-inner {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.coin-face {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  font-size: 1.6rem;
+  border: 2px solid var(--gold-dim);
+  font-family: var(--font-body);
+}
+.coin-heads {
+  background: radial-gradient(circle at 35% 35%, #f0ca70, #a07828);
+  color: #0a0800;
+}
+.coin-tails {
+  background: radial-gradient(circle at 35% 35%, #5a4020, #2a1a08);
+  color: var(--gold-light);
+  transform: rotateY(180deg);
+}
+.coin-label {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  text-align: center;
+}
+.coin-result-text {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-align: center;
+  min-height: 1.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.coin-step-label {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.coins-row {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.coin-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.coin-col.locked { opacity: 0.4; pointer-events: none; }
+
+/* Manual coin input */
+.coin-manual-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 6px;
+}
+.coin-manual-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── MAGIC RESULT ── */
+.magic-result-box {
+  background: rgba(212,168,67,0.06);
+  border: 1px solid rgba(212,168,67,0.18);
+  border-left: 2px solid var(--gold);
+  padding: 8px 12px;
+  margin-top: 10px;
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  color: var(--gold-light);
+  letter-spacing: 0.08em;
+  display: none;
+}
+.magic-result-box.show { display: block; }
+.magic-result-box strong { color: var(--gold-bright); font-size: 0.72rem; }
+
+/* ── WEAPON SELECTOR ── */
+.weapon-grid {
+  display: grid;
+  gap: 6px;
+}
+.weapon-option {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  background: rgba(0,0,0,0.2);
+}
+.weapon-option:hover { border-color: var(--gold-dim); background: rgba(212,168,67,0.04); }
+.weapon-option.active {
+  border-color: var(--gold);
+  background: rgba(212,168,67,0.08);
+  box-shadow: inset 0 0 12px rgba(212,168,67,0.06);
+}
+.weapon-option:active { transform: translateY(1px); }
+.weapon-name {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--text-bright);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weapon-name .wsel { 
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1px solid var(--gold-dim);
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+.weapon-option.active .wsel {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 6px rgba(212,168,67,0.8);
+}
+.weapon-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+.weapon-stats span { color: var(--gold-dim); }
+.weapon-stats strong { color: var(--gold-light); }
+
+/* Custom weapon input */
+.custom-weapon-wrap {
+  margin-top: 8px;
+  display: none;
+}
+.custom-weapon-wrap.show { display: block; }
+.custom-weapon-label {
+  font-family: var(--font-label);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* slot labels */
+.slot-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ── VIDA DISPLAY ── */
+.vida-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(212,168,67,0.05);
+  border-left: 2px solid var(--gold-dim);
+  border-bottom: 1px solid rgba(212,168,67,0.12);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold-bright);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.vida-display .vida-label {
+  font-family: var(--font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+.vida-roll-btn {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  border: 1px solid var(--gold-dim);
+  cursor: pointer;
+  color: var(--gold-dim);
+  background: transparent;
+  transition: all 0.18s;
+  clip-path: polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vida-roll-btn:hover { border-color: var(--gold); color: var(--gold); }
+.vida-roll-btn:active { transform: translateY(1px); }
+.vida-roll-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ── SEP ── */
+.sep {
+  height: 1px;
+  background: linear-gradient(to right,transparent,var(--border-bright),transparent);
+  margin: 10px 0;
+  opacity: 0.5;
+}
+
+/* ── PREVIEW CARD (for export) ── */
+#cardCapture {
+  width: 480px;
+  min-width: 480px;
+  background: linear-gradient(160deg,#120f08 0%,#0d0a05 60%,#100d07 100%);
+  border: 1px solid var(--border-bright);
+  padding: 22px 24px 20px;
+  box-shadow: 0 0 50px rgba(0,0,0,0.9), inset 0 1px 0 rgba(212,168,67,0.12);
+  display: none;
+  overflow: hidden;
+}
+#cardCapture.preview-show { display: block; }
+
+.card-inner-title {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--gold-bright);
+  text-align: center;
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 18px rgba(255,224,128,0.4);
+  margin-bottom: 2px;
+}
+.card-inner-sub {
+  font-family: var(--font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.35em;
+  color: var(--gold-dim);
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.card-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  opacity: 0.45;
+  margin-bottom: 14px;
+}
+.card-photo {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 12px;
+  display: none;
+}
+.card-photo.show { display: block; }
+.card-section {
+  margin-bottom: 10px;
+}
+.card-section-title {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-section-title::before,
+.card-section-title::after {
+  content:'';
+  flex:1;
+  height:1px;
+  background: linear-gradient(to right, transparent, rgba(212,168,67,0.4));
+  opacity:0.6;
+}
+.card-section-title::after {
+  background: linear-gradient(to left, transparent, rgba(212,168,67,0.4));
+}
+/* Card rows — fix text wrapping and letter-spacing for export */
+.card-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--text-bright);
+  text-align: left;
+  overflow: hidden;
+}
+.card-row-label {
+  font-family: var(--font-label);
+  font-size: 0.56rem;
+  letter-spacing: 0.10em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.card-row-value {
+  color: var(--text-bright);
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
+  letter-spacing: 0;
+  hyphens: none;
+  word-spacing: normal;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+}
+.card-row-sym {
+  color: var(--gold-dim);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+.card-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.card-attr-item {
+  text-align: center;
+  padding: 6px 4px;
+  background: rgba(212,168,67,0.05);
+  border: 1px solid rgba(212,168,67,0.12);
+}
+.card-attr-name {
+  font-family: var(--font-label);
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+.card-attr-val {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  opacity: 0.4;
+}
+.card-bottom-line { flex:1; height:1px; background: var(--gold-dim); }
+.card-bottom-sym { font-size: 0.65rem; color: var(--gold); font-family: var(--font-body); }
+
+/* ── TEXT OUTPUT ── */
+.text-output-box {
+  width: 100%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border-bright);
+  border-left: 2px solid var(--gold-dim);
+  color: var(--text-bright);
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  padding: 14px;
+  min-height: 140px;
+  outline: none;
+  resize: vertical;
+  line-height: 1.6;
+  display: none;
+}
+.text-output-box.show { display: block; }
+
+/* ── ACTION BUTTONS ── */
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 12px;
+}
+.btn-gold {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 0;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #0a0800;
+  background: linear-gradient(135deg,#f0ca70,#d4a843,#a07828);
+  border: none;
+  cursor: pointer;
+  clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  box-shadow: 0 0 18px rgba(212,168,67,0.30);
+  transition: all 0.2s;
+}
+.btn-gold:hover { box-shadow: 0 0 28px rgba(212,168,67,0.55); transform: translateY(-1px); }
+.btn-gold:active { transform: translateY(1px); box-shadow: 0 0 8px rgba(212,168,67,0.18); }
+.btn-ghost {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 0;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--gold-dim);
+  cursor: pointer;
+  clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold-bright); background: rgba(212,168,67,0.06); transform: translateY(-1px); }
+.btn-ghost:active { transform: translateY(1px); }
+
+/* ── COPY NOTIFICATION ── */
+.copy-notif {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: rgba(212,168,67,0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  padding: 8px 22px;
+  text-transform: uppercase;
+  transition: transform 0.3s ease, opacity 0.3s;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+.copy-notif.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── VALIDATION ERROR ── */
+.validation-msg {
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--crimson-light);
+  text-align: center;
+  padding: 8px 12px;
+  background: rgba(160,28,28,0.10);
+  border: 1px solid rgba(160,28,28,0.3);
+  margin-bottom: 10px;
+  display: none;
+  width: 100%;
+  max-width: 520px;
+}
+.validation-msg.show { display: block; }
+
+/* Dice result extra block below output */
+.dice-extra {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  margin-top: 8px;
+  display: none;
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+.dice-extra.show { display: block; }
+.dice-extra-title {
+  color: var(--gold-dim);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.dice-extra-row { color: var(--text-dim); }
+.dice-extra-row strong { color: var(--gold-light); }
+
+/* ── LYCAN DUAL VIDA ── */
+.dual-vida { display: flex; gap: 8px; }
+.dual-vida > div { flex: 1; }
+
+/* ── SCROLL DECO ── */
+.scroll-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.scroll-line { flex:1; height:1px; background:linear-gradient(to right,transparent,var(--gold-dim)); opacity:0.45; }
+.scroll-line.rev { background:linear-gradient(to left,transparent,var(--gold-dim)); }
+.scroll-sym { font-size: 1rem; color: var(--gold-light); }
+
+/* dracon note */
+.note-box {
+  padding: 6px 10px;
+  background: rgba(212,168,67,0.04);
+  border-left: 2px solid rgba(212,168,67,0.2);
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.note-box strong { color: var(--gold-dim); }
+
+/* Race description toggle */
+.race-desc-toggle {
+  font-family: var(--font-label);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-dim);
+  cursor: pointer;
+  text-transform: uppercase;
+  margin-top: 4px;
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+.race-desc-toggle:hover { color: var(--gold); }
+.race-desc-box {
+  padding: 8px 10px;
+  background: rgba(0,0,0,0.25);
+  border-left: 2px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-top: 6px;
+  display: none;
+  font-style: italic;
+}
+.race-desc-box.show { display: block; }
+
+/* Manual ficha mode — all sections show text inputs */
+.manual-section-note {
+  font-family: var(--font-label);
+  font-size: 0.58rem;
+  color: var(--gold-dim);
+  font-style: italic;
+  text-align: center;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: rgba(212,168,67,0.04);
+  border: 1px solid rgba(212,168,67,0.10);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+/* vida manual input */
+.vida-manual-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.vida-manual-row > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="page-title">𝐈𝐋𝐃𝐑𝐀</div>
+<div class="page-subtitle">✦ Creación de Personaje ✦</div>
+<div class="page-divider"></div>
+
+<!-- MODE SELECTOR -->
+<div class="ficha-mode-selector">
+  <div class="ficha-mode-btn active" id="btnModeGen" onclick="setFichaMode('generador')">🎲 Modo Generador</div>
+  <div class="ficha-mode-btn" id="btnModeManual" onclick="setFichaMode('manual')">✎ Modo Manual</div>
+</div>
+<div class="ficha-mode-desc" id="fichaModDesc">
+  Modo Generador: lanza dados, lanza monedas y construye tu personaje desde cero paso a paso.
+</div>
+
+<div class="form-wrap" id="mainForm">
+
+  <!-- ══ FOTO ══ -->
+  <div class="section-block">
+    <div class="section-header">[ Imagen del Personaje ]</div>
+    <div class="photo-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+      <img id="previewImg" src="" alt="">
+      <div id="photoPh">
+        <div class="photo-ph-sym">⚜</div>
+        <div class="photo-ph">Toca para subir imagen del personaje<br><span style="font-size:0.5rem;opacity:0.7">Formato apaisado recomendado</span></div>
+      </div>
+      <div class="photo-remove" id="photoRemove" onclick="removePhoto(event)">✕ Quitar</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(event)">
+  </div>
+
+  <!-- ══ DATOS BÁSICOS ══ -->
+  <div class="section-block">
+    <div class="scroll-top">
+      <div class="scroll-line rev"></div>
+      <span class="scroll-sym">✦</span>
+      <div class="scroll-line"></div>
+    </div>
+    <div class="section-header">[ Ficha de Personaje ]</div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Nombre</div>
+      <input class="field-input" id="f-nombre" type="text" maxlength="50" placeholder="Nombre del personaje..." oninput="updateCounter(this,'cnt-nombre')">
+      <div class="char-counter" id="cnt-nombre">0 / 50</div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Origen</div>
+      <select class="field-select" id="f-origen">
+        <option value="">— Selecciona un origen —</option>
+        <option value="Varkuun">Varkuun</option>
+        <option value="Azhur">Azhur</option>
+        <option value="Eldros">Eldros</option>
+        <option value="Nemeria">Nemeria</option>
+        <option value="Tierras Salvajes">Tierras Salvajes</option>
+        <option value="Theral">Theral</option>
+      </select>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Edad <span style="font-size:0.52rem;color:var(--text-dim);font-style:italic;margin-left:4px;">(mín. 18)</span></div>
+      <input class="field-input" id="f-edad" type="number" min="18" max="9999" placeholder="18" style="text-align:center;">
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Raza</div>
+      <select class="field-select" id="f-raza" onchange="onRazaChange()">
+        <option value="">— Selecciona una raza —</option>
+        <option value="Draconido">Dracónido / Au Ra</option>
+        <option value="Lycan">Hombre Lobo (Lycan / Worgen)</option>
+        <option value="Etereo">Etéreo</option>
+        <option value="Avesh">Avesh (Hombre Ave)</option>
+        <option value="HombreBestia">Hombre Bestia</option>
+        <option value="Orco">Orco</option>
+        <option value="Enano">Enano</option>
+        <option value="Goblin">Goblin</option>
+        <option value="Elfo">Elfo</option>
+        <option value="Humano">Humano</option>
+        <option value="Vampiro">Vampiro</option>
+      </select>
+      <div class="race-desc-toggle export-hide" id="raceDescToggle" onclick="toggleRaceDesc()" style="display:none;">▾ Ver descripción de raza</div>
+      <div class="race-desc-box" id="raceDescBox"></div>
+    </div>
+
+    <!-- Draconido: zona de afinidad -->
+    <div id="draconZone" style="display:none;">
+      <div class="field-block">
+        <div class="field-label"><span class="lbl-sym">◈</span> Zona / Color de Afinidad</div>
+        <select class="field-select" id="f-dracon-color" onchange="onDraconColorChange()">
+          <option value="">— Selecciona color —</option>
+          <option value="Rojo">Rojo (Fuego)</option>
+          <option value="Dorado">Dorado (Fuego)</option>
+          <option value="Cobre">Cobre (Fuego)</option>
+          <option value="Azul">Azul (Rayo)</option>
+          <option value="Verde">Verde (Veneno)</option>
+          <option value="Negro">Negro (Ácido)</option>
+          <option value="Blanco">Blanco (Hielo)</option>
+          <option value="Plata">Plata (Hielo)</option>
+        </select>
+        <div class="note-box" style="margin-top:6px;">
+          <strong>En zona de afinidad:</strong> 8 HP, Daño 2d3+1, Def 1d7<br>
+          <strong>Fuera de zona:</strong> 6 HP, Daño 1d6, Def 1d6
+        </div>
+      </div>
+      <div class="field-block">
+        <div class="field-label"><span class="lbl-sym">◈</span> ¿Está en zona de afinidad?</div>
+        <div class="chip-group">
+          <div class="chip" onclick="selectChip(this,'dracon-zona','Si')">Sí (zona de afinidad)</div>
+          <div class="chip" onclick="selectChip(this,'dracon-zona','No')">No (zona sin afinidad)</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-family:var(--font-label);font-size:0.55rem;letter-spacing:0.15em;color:var(--gold-dim);text-transform:uppercase;margin-top:4px;margin-bottom:2px;">Nivel</div>
+    <div style="font-family:var(--font-display);font-size:0.9rem;color:var(--text-dim);padding:5px 10px;border-left:2px solid var(--border);border-bottom:1px solid rgba(212,168,67,0.08);">Nivel 1 (inicial)</div>
+  </div>
+
+  <!-- ══ ATRIBUTOS ══ -->
+  <div class="section-block">
+    <div class="section-header">[ Atributos ]</div>
+    <div class="attr-info" id="attrInfoText">
+      Cada atributo se obtiene tirando 3d6, conservando los 2 resultados más altos y sumándolos.<br>Rango posible: 2 – 12.
+    </div>
+    <div class="attr-mode-toggle" id="attrModeToggle">
+      <div class="mode-btn active" id="modeRoll" onclick="setAttrMode('roll')">🎲 Tirada</div>
+      <div class="mode-btn" id="modeManual" onclick="setAttrMode('manual')">✎ Manual</div>
+    </div>
+
+    <!-- DICE MODE -->
+    <div class="dice-panel show" id="dicePanel">
+      <button class="roll-btn" id="rollAttrBtn" onclick="rollAttributes()">🎲 &nbsp; Tirar Atributos (3d6 × 3)</button>
+      <div class="roll-results" id="rollResults">
+        <div class="roll-result-title">▸ Resultados de dados</div>
+        <div class="roll-pools" id="rollPools"></div>
+        <div class="assign-note">Asigna cada resultado a un atributo. Los valores deben coincidir exactamente.</div>
+      </div>
+      <div class="attr-assign-grid" id="assignGrid" style="display:none;">
+        <div class="attr-assign-item">
+          <div class="attr-assign-label">⚔ STR</div>
+          <select class="attr-assign-select" id="assign-str" onchange="checkAssign()">
+            <option value="">—</option>
+          </select>
+        </div>
+        <div class="attr-assign-item">
+          <div class="attr-assign-label">◈ DEX</div>
+          <select class="attr-assign-select" id="assign-dex" onchange="checkAssign()">
+            <option value="">—</option>
+          </select>
+        </div>
+        <div class="attr-assign-item">
+          <div class="attr-assign-label">✦ WIL</div>
+          <select class="attr-assign-select" id="assign-wil" onchange="checkAssign()">
+            <option value="">—</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUAL MODE -->
+    <div class="manual-panel" id="manualPanel">
+      <div class="attr-manual-grid">
+        <div class="attr-manual-item">
+          <div class="attr-manual-label">⚔ STR (2–12)</div>
+          <input class="attr-num" id="man-str" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="—" oninput="clampAttr(this,2,12)">
+        </div>
+        <div class="attr-manual-item">
+          <div class="attr-manual-label">◈ DEX (2–12)</div>
+          <input class="attr-num" id="man-dex" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="—" oninput="clampAttr(this,2,12)">
+        </div>
+        <div class="attr-manual-item">
+          <div class="attr-manual-label">✦ WIL (2–12)</div>
+          <input class="attr-num" id="man-wil" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="—" oninput="clampAttr(this,2,12)">
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDA -->
+    <div class="sep"></div>
+    <div class="field-label" style="margin-bottom:5px;"><span class="lbl-sym">♥</span> Vida</div>
+
+    <!-- Modo Generador: dado universal, activo desde el inicio -->
+    <div id="vidaGenZone">
+      <div style="font-family:var(--font-label);font-size:0.58rem;color:var(--text-dim);font-style:italic;margin-bottom:8px;line-height:1.5;">
+        Tira el dado de vida ahora. El resultado es permanente y se sumará a la vida base de tu raza al seleccionarla.
+      </div>
+      <button class="roll-btn export-hide" id="vidaRollBtn" onclick="rollVida()">🎲 &nbsp; Tirar Dado de Vida (1d6)</button>
+
+      <!-- Resultado del dado — visible tras tirar, permanente -->
+      <div class="vida-display" id="vidaDadoDisplay" style="margin-top:8px;display:none;">
+        <div>
+          <div class="vida-label">Dado (1d6)</div>
+          <span id="vidaDadoVal" style="color:var(--gold-bright);font-size:1.3rem;">—</span>
+        </div>
+        <div style="font-family:var(--font-label);font-size:0.55rem;color:var(--gold-dim);font-style:italic;margin-left:auto;">Valor fijo · no se puede relanzar</div>
+      </div>
+
+      <!-- Total final (aparece al seleccionar raza) -->
+      <div id="vidaTotalZone" style="display:none;margin-top:6px;">
+        <!-- Para Lycan: dos formas -->
+        <div id="vidaLycanDisplay" style="display:none;">
+          <div class="dual-vida">
+            <div>
+              <div class="attr-assign-label">Como Humano</div>
+              <div class="vida-display"><span id="vidaHumano">—</span></div>
+            </div>
+            <div>
+              <div class="attr-assign-label">Como Bestia</div>
+              <div class="vida-display"><span id="vidaBestia">—</span></div>
+            </div>
+          </div>
+          <div style="font-family:var(--font-label);font-size:0.52rem;color:var(--text-dim);font-style:italic;margin-top:4px;" id="vidaLycanBreakdown"></div>
+        </div>
+        <!-- Para todas las demás razas -->
+        <div id="vidaNormalDisplay" style="display:none;">
+          <div class="vida-display">
+            <div>
+              <div class="vida-label">HP Total</div>
+              <span id="vidaTotal">—</span>
+            </div>
+            <div style="font-family:var(--font-label);font-size:0.55rem;color:var(--text-dim);font-style:italic;" id="vidaBreakdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vida manual (solo visible en modo manual de ficha) -->
+    <div id="vidaManualZone" style="display:none;">
+      <div class="vida-manual-row">
+        <div>
+          <div class="attr-assign-label">HP Total</div>
+          <input class="attr-num" id="man-vida" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="—" oninput="clampAttr(this,1,999)" style="font-size:1rem;">
+        </div>
+        <div id="vidaManualBestiaWrap" style="display:none;">
+          <div class="attr-assign-label">Como Bestia</div>
+          <input class="attr-num" id="man-vida-bestia" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="10" oninput="clampAttr(this,1,999)" style="font-size:1rem;">
+        </div>
+      </div>
+    </div>
+
+    <div style="font-family:var(--font-label);font-size:0.55rem;color:var(--text-dim);font-style:italic;margin-top:4px;">Vida = 1d6 + vida base de raza</div>
+  </div>
+
+  <!-- ══ ESTADO MÁGICO ══ -->
+  <div class="section-block">
+    <div class="section-header">[ Estado Mágico ]</div>
+    <div class="attr-info">
+      La afinidad mágica es una condición de nacimiento o exposición temprana. Lanza la moneda para determinarlo.
+    </div>
+
+    <!-- Modo generador: monedas -->
+    <div id="magicCoinsZone">
+      <div class="coins-row">
+        <div class="coin-col" id="coinCol1">
+          <div class="coin-step-label">Paso 1 — ¿Afinidad?</div>
+          <div class="coin-container" id="coin1Container" onclick="flipCoin1()">
+            <div class="coin-inner" id="coin1Inner">
+              <div class="coin-face coin-heads">⚜</div>
+              <div class="coin-face coin-tails">✕</div>
+            </div>
+          </div>
+          <div class="coin-label">Cara = Sí · Sello = No</div>
+          <div class="coin-result-text" id="coin1Result"></div>
+        </div>
+        <div class="coin-col locked" id="coinCol2">
+          <div class="coin-step-label">Paso 2 — ¿Qué tipo?</div>
+          <div class="coin-container" id="coin2Container" onclick="flipCoin2()">
+            <div class="coin-inner" id="coin2Inner">
+              <div class="coin-face coin-heads">P</div>
+              <div class="coin-face coin-tails">S</div>
+            </div>
+          </div>
+          <div class="coin-label">Cara = Portador · Sello = Sintonizado</div>
+          <div class="coin-result-text" id="coin2Result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modo manual: selects -->
+    <div id="magicManualZone" style="display:none;">
+      <div class="manual-section-note">Ingresa los resultados de tus tiradas de afinidad mágica.</div>
+      <div class="attr-manual-grid">
+        <div class="attr-manual-item">
+          <div class="attr-manual-label">Afinidad Mágica</div>
+          <select class="attr-assign-select" id="man-afinidad" onchange="onManualMagicChange()">
+            <option value="">— Selecciona —</option>
+            <option value="Si">Sí (posee afinidad)</option>
+            <option value="No">No (sin afinidad)</option>
+          </select>
+        </div>
+        <div class="attr-manual-item" id="manTipoWrap" style="display:none;">
+          <div class="attr-manual-label">Tipo</div>
+          <select class="attr-assign-select" id="man-tipo">
+            <option value="">— Selecciona —</option>
+            <option value="Portador">Portador</option>
+            <option value="Sintonizado">Sintonizado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="magic-result-box" id="magicResultBox">
+      <strong id="magicResultTitle"></strong><br>
+      <span id="magicResultDesc"></span>
+    </div>
+  </div>
+
+  <!-- ══ INVENTARIO INICIAL ══ -->
+  <div class="section-block">
+    <div class="section-header">[ Inventario — Equipo Inicial ]</div>
+    <div class="attr-info" id="inventarioInfo">Selecciona o escribe tu equipo inicial (Tier Inicial). Equipamiento de nivel 1.</div>
+
+    <!-- Mano Derecha -->
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">⚔</span> Mano Derecha</div>
+      <div class="weapon-grid" id="wgRight"></div>
+      <div class="custom-weapon-wrap" id="customRightWrap">
+        <div class="custom-weapon-label">Nombre personalizado (opcional)</div>
+        <input class="field-input" id="custom-right" type="text" maxlength="80" placeholder="Ej: Bastón de Arcano, Garra de Hierro...">
+      </div>
+    </div>
+
+    <!-- Mano Izquierda -->
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">⚔</span> Mano Izquierda / Escudo</div>
+      <div class="weapon-grid" id="wgLeft"></div>
+      <div class="custom-weapon-wrap" id="customLeftWrap">
+        <div class="custom-weapon-label">Nombre personalizado (opcional)</div>
+        <input class="field-input" id="custom-left" type="text" maxlength="80" placeholder="Ej: Orbe mágico, Escudo de hueso...">
+      </div>
+    </div>
+
+    <!-- Cuerpo -->
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Cuerpo (Armadura)</div>
+      <div class="weapon-grid" id="wgBody"></div>
+      <div class="custom-weapon-wrap" id="customBodyWrap">
+        <div class="custom-weapon-label">Nombre personalizado (opcional)</div>
+        <input class="field-input" id="custom-body" type="text" maxlength="80" placeholder="Ej: Capote encantado, Piel de bestia...">
+      </div>
+    </div>
+
+    <!-- Modo manual: campos de texto directos -->
+    <div id="invManualZone" style="display:none;">
+      <div class="manual-section-note">Escribe directamente lo que llevas en cada ranura.</div>
+      <div class="field-block">
+        <div class="field-label"><span class="lbl-sym">⚔</span> Mano Derecha</div>
+        <input class="field-input" id="man-mano-d" type="text" maxlength="100" placeholder="Ej: Espada Corta (Daño 1d6, Def 1d2)">
+      </div>
+      <div class="field-block">
+        <div class="field-label"><span class="lbl-sym">⚔</span> Mano Izquierda / Escudo</div>
+        <input class="field-input" id="man-mano-i" type="text" maxlength="100" placeholder="Ej: Escudo Metálico (Def 1d4)">
+      </div>
+      <div class="field-block">
+        <div class="field-label"><span class="lbl-sym">◈</span> Cuerpo (Armadura)</div>
+        <input class="field-input" id="man-cuerpo" type="text" maxlength="100" placeholder="Ej: Cota de Malla (+4 HP, Def 1d6)">
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Mochila / Accesorio</div>
+      <input class="field-input" id="f-mochila" type="text" maxlength="60" placeholder="Objeto de utilidad, poción, herramienta..." oninput="updateCounter(this,'cnt-mochila')">
+      <div class="char-counter" id="cnt-mochila">0 / 60</div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORIA ══ -->
+  <div class="section-block">
+    <div class="section-header">[ Historia ]</div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Pasado</div>
+      <textarea class="field-textarea" id="f-pasado" rows="3" maxlength="300" placeholder="¿De dónde viene? ¿Qué vivió?" oninput="updateCounter(this,'cnt-pasado')"></textarea>
+      <div class="char-counter" id="cnt-pasado">0 / 300</div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Evento Determinante</div>
+      <textarea class="field-textarea" id="f-evento" rows="3" maxlength="300" placeholder="El suceso que lo cambió todo..." oninput="updateCounter(this,'cnt-evento')"></textarea>
+      <div class="char-counter" id="cnt-evento">0 / 300</div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label"><span class="lbl-sym">◈</span> Objetivo Actual</div>
+      <textarea class="field-textarea" id="f-objetivo" rows="3" maxlength="300" placeholder="¿Qué busca ahora mismo?" oninput="updateCounter(this,'cnt-objetivo')"></textarea>
+      <div class="char-counter" id="cnt-objetivo">0 / 300</div>
+    </div>
+  </div>
+
+</div><!-- /form-wrap -->
+
+<!-- VALIDATION MSG -->
+<div class="validation-msg" id="validMsg"></div>
+
+<!-- ACTION BUTTONS -->
+<div class="action-row">
+  <button class="btn-gold" onclick="generateSheet()">⚜ &nbsp; Generar Ficha</button>
+</div>
+
+<!-- OUTPUT SECTION -->
+<div style="width:100%;max-width:520px;margin-top:16px;">
+
+  <!-- Card preview -->
+  <div style="width:100%;max-width:520px;overflow-x:auto;">
+  <div id="cardCapture">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+      <div style="flex:1;height:1px;background:linear-gradient(to right,transparent,var(--gold-dim));opacity:0.4;"></div>
+      <span style="font-size:0.9rem;color:var(--gold-light);">✦</span>
+      <div style="flex:1;height:1px;background:linear-gradient(to left,transparent,var(--gold-dim));opacity:0.4;"></div>
+    </div>
+    <div class="card-inner-title">𝐈𝐋𝐃𝐑𝐀</div>
+    <div class="card-inner-sub">✦ Ficha de Personaje ✦</div>
+    <div class="card-divider"></div>
+    <img class="card-photo" id="cardPhoto" src="" alt="">
+    <div class="card-section">
+      <div class="card-section-title">[ Personaje ]</div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Nombre</span><span class="card-row-value" id="out-nombre"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Origen</span><span class="card-row-value" id="out-origen"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Raza</span><span class="card-row-value" id="out-raza"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Edad</span><span class="card-row-value" id="out-edad"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Nivel</span><span class="card-row-value">1</span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="card-section">
+      <div class="card-section-title">[ Atributos ]</div>
+      <div class="card-attr-grid">
+        <div class="card-attr-item">
+          <div class="card-attr-name">STR</div>
+          <div class="card-attr-val" id="out-str">—</div>
+        </div>
+        <div class="card-attr-item">
+          <div class="card-attr-name">DEX</div>
+          <div class="card-attr-val" id="out-dex">—</div>
+        </div>
+        <div class="card-attr-item">
+          <div class="card-attr-name">WIL</div>
+          <div class="card-attr-val" id="out-wil">—</div>
+        </div>
+      </div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Vida</span><span class="card-row-value" id="out-vida"></span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="card-section">
+      <div class="card-section-title">[ Estado Mágico ]</div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Afinidad</span><span class="card-row-value" id="out-afinidad"></span></div>
+      <div class="card-row out-tipo-row" id="outTipoRow"><span class="card-row-sym">╰►</span><span class="card-row-label">Tipo</span><span class="card-row-value" id="out-tipo"></span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="card-section">
+      <div class="card-section-title">[ Inventario ]</div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Mano D.</span><span class="card-row-value" id="out-manoD"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Mano I.</span><span class="card-row-value" id="out-manoI"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Cuerpo</span><span class="card-row-value" id="out-cuerpo"></span></div>
+      <div class="card-row"><span class="card-row-sym">╰►</span><span class="card-row-label">Mochila</span><span class="card-row-value" id="out-mochila"></span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="card-section">
+      <div class="card-section-title">[ Historia ]</div>
+      <div class="card-row" style="flex-direction:column;gap:3px;align-items:flex-start;">
+        <span class="card-row-label">Pasado</span>
+        <span class="card-row-value" id="out-pasado" style="font-size:0.8rem;line-height:1.5;"></span>
+      </div>
+      <div class="card-row" style="flex-direction:column;gap:3px;align-items:flex-start;margin-top:6px;">
+        <span class="card-row-label">Evento Determinante</span>
+        <span class="card-row-value" id="out-evento" style="font-size:0.8rem;line-height:1.5;"></span>
+      </div>
+      <div class="card-row" style="flex-direction:column;gap:3px;align-items:flex-start;margin-top:6px;">
+        <span class="card-row-label">Objetivo Actual</span>
+        <span class="card-row-value" id="out-objetivo" style="font-size:0.8rem;line-height:1.5;"></span>
+      </div>
+    </div>
+    <div class="card-bottom">
+      <div class="card-bottom-line"></div>
+      <span class="card-bottom-sym">✦ · ⚜ · ✦</span>
+      <div class="card-bottom-line"></div>
+    </div>
+  </div>
+
+  <!-- Text output -->
+  <textarea class="text-output-box" id="textOutput" readonly></textarea>
+
+  <!-- Dice extra info -->
+  <div class="dice-extra" id="diceExtra"></div>
+</div>
+</div><!-- /cardCapture scroll wrapper -->
+
+<!-- Post-generate buttons -->
+<div class="action-row" id="postButtons" style="display:none;">
+  <button class="btn-gold" onclick="saveAsImage()">⬇ &nbsp; Guardar Imagen</button>
+  <button class="btn-ghost" onclick="copyText()">⎘ &nbsp; Copiar Texto</button>
+</div>
+
+<!-- Copy notification -->
+<div class="copy-notif" id="copyNotif">✓ &nbsp; Copiado al portapapeles</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const RACES = {
+  Draconido:    { label:'Dracónido / Au Ra',           baseVida: null, note:'depende zona' },
+  Lycan:        { label:'Hombre Lobo (Lycan / Worgen)', baseVida: 6, bestia:10 },
+  Etereo:       { label:'Etéreo',                      baseVida: 8 },
+  Avesh:        { label:'Avesh (Hombre Ave)',           baseVida: 6 },
+  HombreBestia: { label:'Hombre Bestia',               baseVida: 10 },
+  Orco:         { label:'Orco',                        baseVida: 10 },
+  Enano:        { label:'Enano',                       baseVida: 8 },
+  Goblin:       { label:'Goblin',                      baseVida: 4 },
+  Elfo:         { label:'Elfo',                        baseVida: 8 },
+  Humano:       { label:'Humano',                      baseVida: 6 },
+  Vampiro:      { label:'Vampiro',                     baseVida: 8 },
+};
+
+const RACE_DESC = {
+  Draconido: 'Los cuernos curvados y las bellas escamas de los Dracónidos / Au Ra dan a entender su progenie de dragones. Tienen alientos de carácter mágico y/o elemental según su color. Pueden volar a bajas distancias por pocos turnos.',
+  Lycan: 'Antiguamente humanos corrientes que sufrieron una maldición. Han aprendido a dominar su forma bestial mediante alquimia y proceso religioso. En forma humana viven entre 70-88 años. Su transformación les permite correr en cuatro patas y agudizar sus sentidos.',
+  Etereo: 'Seres nómadas compuestos de pura energía astral y arcana. Utilizan vendajes fuertemente encantados para mantener una forma humanoide cohesiva. Inmunes a enfermedades biológicas o venenos convencionales. Su "vida" representa la estabilidad de su nexo de energía.',
+  Avesh: 'Conocidos popularmente como "arpias", los Avesh tienen una extraordinaria visión a largas distancias y la capacidad de volar gracias a sus alas. Sin embargo, su fuerza es inferior cuando están en vuelo. Están aprendiendo a asentarse y coexistir con otras razas.',
+  HombreBestia: 'Criaturas con rasgos humanoides que, a pesar de poseer un fuerte instinto salvaje, han aprendido a dominarlo. Esperanza de vida: 89-110 años.',
+  Orco: 'Raza guerrera de enorme fuerza física y espíritu salvaje. Valoran el combate, la supervivencia y el honor en batalla. Viven en clanes tribales y fortalezas brutales.',
+  Enano: 'Raza resistente y orgullosa, experta en herrería, minería y combate defensivo. Habitan fortalezas subterráneas y montañas antiguas.',
+  Goblin: 'Criaturas humanoides pequeñas de piel verde, con estatura de 90-120 cm. Viven hasta 80 años, aunque pocas veces llegan a vejez. Su fortaleza yace en la superioridad numérica.',
+  Elfo: 'Raza longeva de apariencia elegante y gran afinidad con la magia y la naturaleza. Poseen sentidos agudos, gran agilidad y mente refinada.',
+  Humano: 'Raza adaptable y ambiciosa, capaz de prosperar en casi cualquier entorno. Destacan por su versatilidad, ingenio y rápida capacidad de aprendizaje.',
+  Vampiro: 'Los vampiros son seres malditos o bendecidos por la Sangre Nocturna. Conservan una apariencia humanoide elegante y refinada, pero tras sus ojos se oculta un depredador ancestral. Poseen sentidos superiores, reflejos sobrenaturales y una notable capacidad de regeneración alimentándose de sangre. Muchos viven ocultos entre otras razas, formando linajes secretos, cortes nocturnas o clanes familiares. Aunque son inmortales frente al envejecimiento, pueden ser destruidos mediante heridas graves o la exposición prolongada a ciertas debilidades tradicionales. Su naturaleza les permite desenvolverse con gran facilidad durante la noche, donde sus capacidades alcanzan su máximo potencial.',
+};
+
+// Weapons: note field is now an internal label; display is generic
+const WEAPONS_RIGHT = [
+  { id:'w-arma-corta', name:'Arma Corta',        dano:'1d4', def:'1d2', dur:'2 combates', category:'corta' },
+  { id:'w-arma-larga', name:'Arma Larga',         dano:'1d6', def:'1d2', dur:'2 combates', category:'larga' },
+  { id:'w-personalizada', name:'Personalizada…', dano:'—',   def:'—',   dur:'—',          category:'custom' },
+];
+const WEAPONS_LEFT = [
+  { id:'s-ninguno',    name:'Sin equipar',        dano:'—',   def:'—',   dur:'—',          category:'none' },
+  { id:'s-arma-corta', name:'Arma Corta (offhand)',dano:'1d4',def:'1d2', dur:'2 combates', category:'corta' },
+  { id:'s-escudo',     name:'Escudo',             dano:'—',   def:'1d4', dur:'2 combates', category:'escudo' },
+  { id:'s-personalizada','name':'Personalizada…', dano:'—',  def:'—',   dur:'—',          category:'custom' },
+];
+const ARMORS = [
+  { id:'a-ninguna',    name:'Sin armadura',       vida:'+0',  def:'—',   dur:'—',          category:'none' },
+  { id:'a-ligera',     name:'Armadura Ligera',    vida:'+4',  def:'1d6', dur:'2 combates', category:'ligera' },
+  { id:'a-pesada',     name:'Armadura Pesada',    vida:'+4',  def:'1d6', dur:'2 combates', category:'pesada' },
+  { id:'a-magica',     name:'Vestimenta Mágica',  vida:'+2',  def:'1d4', dur:'2 combates', category:'magica' },
+  { id:'a-personalizada','name':'Personalizada…', vida:'—',  def:'—',   dur:'—',          category:'custom' },
+];
+
+/* ══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let photoDataURL  = null;
+let fichaMode     = 'generador'; // 'generador' | 'manual'
+let attrMode      = 'roll';
+let diceRolled    = false;
+let diceResults   = [];
+let assignedStr   = null;
+let assignedDex   = null;
+let assignedWil   = null;
+let vidaRolled    = false;
+let vidaTotal     = null;
+let vidaDado      = null;
+let coin1Flipped  = false;
+let coin1Result   = null;
+let coin2Flipped  = false;
+let coin2Result   = null;
+let coin1Flipping = false;
+let coin2Flipping = false;
+let selectedRight = null;
+let selectedLeft  = null;
+let selectedBody  = null;
+let chipData      = {};
+
+/* ══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+(function init() {
+  buildWeaponList('wgRight', WEAPONS_RIGHT, 'right');
+  buildWeaponList('wgLeft',  WEAPONS_LEFT,  'left');
+  buildWeaponList('wgBody',  ARMORS,        'body');
+})();
+
+function buildWeaponList(containerId, list, slot) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  list.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'weapon-option';
+    let statsHtml = '';
+    if (w.dano !== '—') statsHtml += `<div>Daño <strong>${w.dano}</strong></div>`;
+    if (w.def  !== '—') statsHtml += `<div>Def <strong>${w.def}</strong></div>`;
+    if (w.dur  !== '—') statsHtml += `<div>Dur <strong>${w.dur}</strong></div>`;
+    if (w.vida && w.vida !== '—' && w.vida !== '+0') statsHtml += `<div>Vida <strong>${w.vida}</strong></div>`;
+    d.innerHTML = `<div class="weapon-name"><div class="wsel"></div>${w.name}</div>
+      <div class="weapon-stats">${statsHtml}</div>`;
+    d.onclick = () => selectWeapon(d, slot, w);
+    c.appendChild(d);
+  });
+}
+
+function selectWeapon(el, slot, w) {
+  const container = el.parentElement;
+  container.querySelectorAll('.weapon-option').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  if (slot === 'right') { selectedRight = w; toggleCustom('customRightWrap', w.category === 'custom'); }
+  if (slot === 'left')  { selectedLeft  = w; toggleCustom('customLeftWrap',  w.category === 'custom'); }
+  if (slot === 'body')  { selectedBody  = w; toggleCustom('customBodyWrap',  w.category === 'custom'); }
+}
+
+function toggleCustom(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('show', show);
+}
+
+/* ══════════════════════════════════════════
+   FICHA MODE (Generador vs Manual)
+═══════════════════════════════════════════ */
+function setFichaMode(mode) {
+  fichaMode = mode;
+  document.getElementById('btnModeGen').classList.toggle('active', mode === 'generador');
+  document.getElementById('btnModeManual').classList.toggle('active', mode === 'manual');
+
+  const isManual = mode === 'manual';
+
+  // Description
+  document.getElementById('fichaModDesc').textContent = isManual
+    ? 'Modo Manual: ya tienes tus estadísticas. Rellena directamente todos los campos y genera tu ficha.'
+    : 'Modo Generador: lanza dados, lanza monedas y construye tu personaje desde cero paso a paso.';
+
+  // Attr mode toggle: show in generador, hide in manual (always manual)
+  document.getElementById('attrModeToggle').style.display = isManual ? 'none' : 'flex';
+  document.getElementById('attrInfoText').textContent = isManual
+    ? 'Ingresa directamente los valores de tus atributos.'
+    : 'Cada atributo se obtiene tirando 3d6, conservando los 2 resultados más altos y sumándolos. Rango posible: 2 – 12.';
+
+  if (isManual) {
+    // Force manual attr panel
+    document.getElementById('dicePanel').classList.remove('show');
+    document.getElementById('manualPanel').classList.add('show');
+    // Magic: show manual selects, hide coins
+    document.getElementById('magicCoinsZone').style.display = 'none';
+    document.getElementById('magicManualZone').style.display = 'block';
+    // Inventory: show manual text fields, hide selectors
+    document.getElementById('wgRight').closest('.field-block').style.display = 'none';
+    document.getElementById('wgLeft').closest('.field-block').style.display = 'none';
+    document.getElementById('wgBody').closest('.field-block').style.display = 'none';
+    document.getElementById('invManualZone').style.display = 'block';
+    // Custom weapon wraps hidden
+    document.getElementById('customRightWrap').classList.remove('show');
+    document.getElementById('customLeftWrap').classList.remove('show');
+    document.getElementById('customBodyWrap').classList.remove('show');
+    // Vida: show manual input, hide generador zone
+    document.getElementById('vidaManualZone').style.display = 'block';
+    document.getElementById('vidaGenZone').style.display = 'none';
+    updateVidaManualForRaza();
+  } else {
+    // Restore generador mode
+    setAttrMode(attrMode);
+    document.getElementById('magicCoinsZone').style.display = 'block';
+    document.getElementById('magicManualZone').style.display = 'none';
+    document.getElementById('wgRight').closest('.field-block').style.display = 'block';
+    document.getElementById('wgLeft').closest('.field-block').style.display = 'block';
+    document.getElementById('wgBody').closest('.field-block').style.display = 'block';
+    document.getElementById('invManualZone').style.display = 'none';
+    // Restore vida generador zone
+    document.getElementById('vidaManualZone').style.display = 'none';
+    document.getElementById('vidaGenZone').style.display = 'block';
+    recalcVidaDisplay();
+  }
+}
+
+function updateVidaManualForRaza() {
+  const raza = document.getElementById('f-raza').value;
+  const isLycan = raza === 'Lycan';
+  document.getElementById('vidaManualBestiaWrap').style.display = isLycan ? 'block' : 'none';
+  const manVida = document.getElementById('man-vida');
+  if (raza === 'Draconido') {
+    manVida.placeholder = '8 o 6 (según zona)';
+  } else if (isLycan) {
+    manVida.placeholder = 'HP humano';
+  } else {
+    manVida.placeholder = '—';
+  }
+}
+
+/* ══════════════════════════════════════════
+   PHOTO
+═══════════════════════════════════════════ */
+function loadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoDataURL = ev.target.result;
+    document.getElementById('previewImg').src = photoDataURL;
+    document.getElementById('previewImg').style.display = 'block';
+    document.getElementById('photoPh').style.display = 'none';
+    document.getElementById('photoRemove').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto(e) {
+  e.stopPropagation();
+  photoDataURL = null;
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('photoPh').style.display = 'flex';
+  document.getElementById('photoRemove').style.display = 'none';
+  document.getElementById('photoInput').value = '';
+}
+
+/* ══════════════════════════════════════════
+   CHAR COUNTERS
+═══════════════════════════════════════════ */
+function updateCounter(el, cntId) {
+  const max = parseInt(el.maxLength) || 999;
+  const len = el.value.length;
+  const cnt = document.getElementById(cntId);
+  if (!cnt) return;
+  cnt.textContent = len + ' / ' + max;
+  cnt.classList.remove('warn','over');
+  if (len >= max) cnt.classList.add('over');
+  else if (len >= max * 0.85) cnt.classList.add('warn');
+}
+
+/* ══════════════════════════════════════════
+   RACE
+═══════════════════════════════════════════ */
+function onRazaChange() {
+  const raza = document.getElementById('f-raza').value;
+  document.getElementById('draconZone').style.display = (raza === 'Draconido') ? 'block' : 'none';
+  document.getElementById('raceDescToggle').style.display = raza ? 'inline-block' : 'none';
+  document.getElementById('raceDescBox').classList.remove('show');
+  if (raza) document.getElementById('raceDescBox').textContent = RACE_DESC[raza] || '';
+
+  if (fichaMode === 'manual') {
+    updateVidaManualForRaza();
+    return;
+  }
+
+  // Generador mode — recalculate vida total with the existing dice roll
+  recalcVidaDisplay();
+}
+
+function onDraconColorChange() { /* visual only */ }
+
+function toggleRaceDesc() {
+  document.getElementById('raceDescBox').classList.toggle('show');
+}
+
+/* ══════════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════════ */
+function selectChip(el, group, value) {
+  document.querySelectorAll(`[onclick*="'${group}'"]`).forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  chipData[group] = value;
+  if (group === 'dracon-zona' && fichaMode === 'generador') recalcVidaDisplay();
+}
+
+/* ══════════════════════════════════════════
+   ATRIBUTOS
+═══════════════════════════════════════════ */
+function setAttrMode(mode) {
+  attrMode = mode;
+  document.getElementById('modeRoll').classList.toggle('active', mode === 'roll');
+  document.getElementById('modeManual').classList.toggle('active', mode === 'manual');
+  document.getElementById('dicePanel').classList.toggle('show', mode === 'roll');
+  document.getElementById('manualPanel').classList.toggle('show', mode === 'manual');
+}
+
+function rollD6() { return Math.floor(Math.random() * 6) + 1; }
+function rollD2() { return Math.floor(Math.random() * 2) + 1; }
+function rollDice(sides) { return Math.floor(Math.random() * sides) + 1; }
+
+function rollAttributes() {
+  if (diceRolled) return;
+  diceResults = [];
+  const poolsEl = document.getElementById('rollPools');
+  poolsEl.innerHTML = '';
+  const pools = [];
+  for (let i = 0; i < 3; i++) {
+    const dice = [rollD6(), rollD6(), rollD6()].sort((a,b)=>b-a);
+    const top2 = dice.slice(0,2);
+    const sum  = top2[0] + top2[1];
+    pools.push({ dice, top2, sum });
+    diceResults.push(sum);
+  }
+  pools.forEach((p, idx) => {
+    const el = document.createElement('div');
+    el.className = 'roll-pool';
+    el.innerHTML = `Tirada ${idx+1}: [${p.dice.join(', ')}] → mantiene [${p.top2.join('+')}] = <span>${p.sum}</span>`;
+    poolsEl.appendChild(el);
+  });
+  document.getElementById('rollResults').classList.add('show');
+  document.getElementById('assignGrid').style.display = 'grid';
+  const selects = ['assign-str','assign-dex','assign-wil'];
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = '<option value="">—</option>';
+    diceResults.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  });
+  document.getElementById('rollAttrBtn').disabled = true;
+  diceRolled = true;
+}
+
+function checkAssign() {
+  const str = parseInt(document.getElementById('assign-str').value);
+  const dex = parseInt(document.getElementById('assign-dex').value);
+  const wil = parseInt(document.getElementById('assign-wil').value);
+  assignedStr = isNaN(str) ? null : str;
+  assignedDex = isNaN(dex) ? null : dex;
+  assignedWil = isNaN(wil) ? null : wil;
+  checkVidaBtn();
+}
+
+// Fixed clampAttr — uses text input to avoid browser number quirks
+function clampAttr(el, min, max) {
+  // Remove non-numeric chars
+  let raw = el.value.replace(/[^0-9]/g, '');
+  if (raw === '') { el.value = ''; checkVidaBtn(); return; }
+  let v = parseInt(raw, 10);
+  if (isNaN(v)) { el.value = ''; checkVidaBtn(); return; }
+  // Only clamp when value is "complete" (not mid-typing)
+  // We clamp if exceeds max or leading zero
+  if (v > max) { v = max; el.value = String(v); }
+  else if (raw.length > 1 && raw[0] === '0') { el.value = String(v); }
+  else { el.value = raw; }
+  checkVidaBtn();
+}
+
+function getAttrs() {
+  if (fichaMode === 'manual' || attrMode === 'manual') {
+    const strEl = document.getElementById('man-str');
+    const dexEl = document.getElementById('man-dex');
+    const wilEl = document.getElementById('man-wil');
+    const str = parseInt(strEl.value, 10);
+    const dex = parseInt(dexEl.value, 10);
+    const wil = parseInt(wilEl.value, 10);
+    return {
+      str: isNaN(str)?null:str,
+      dex: isNaN(dex)?null:dex,
+      wil: isNaN(wil)?null:wil
+    };
+  } else {
+    return { str: assignedStr, dex: assignedDex, wil: assignedWil };
+  }
+}
+
+function checkVidaBtn() {
+  // vida roll is always available in generador mode — no conditions needed
+}
+
+/* ══════════════════════════════════════════
+   VIDA
+═══════════════════════════════════════════ */
+function rollVida() {
+  if (vidaRolled) return;
+  vidaDado = rollD6();
+  vidaRolled = true;
+  document.getElementById('vidaRollBtn').disabled = true;
+  document.getElementById('vidaDadoDisplay').style.display = 'flex';
+  document.getElementById('vidaDadoVal').textContent = vidaDado;
+  recalcVidaDisplay();
+}
+
+function recalcVidaDisplay() {
+  if (fichaMode !== 'generador') return;
+  const raza = document.getElementById('f-raza').value;
+  const totalZone = document.getElementById('vidaTotalZone');
+
+  if (!raza || !vidaRolled) {
+    totalZone.style.display = 'none';
+    return;
+  }
+
+  totalZone.style.display = 'block';
+  const lycanDisp  = document.getElementById('vidaLycanDisplay');
+  const normalDisp = document.getElementById('vidaNormalDisplay');
+
+  if (raza === 'Lycan') {
+    lycanDisp.style.display  = 'block';
+    normalDisp.style.display = 'none';
+    const humanoHP = vidaDado + RACES.Lycan.baseVida;
+    const bestiaHP = vidaDado + RACES.Lycan.bestia;
+    vidaTotal = humanoHP;
+    document.getElementById('vidaHumano').textContent = humanoHP + ' HP';
+    document.getElementById('vidaBestia').textContent = bestiaHP + ' HP';
+    document.getElementById('vidaLycanBreakdown').textContent =
+      `Humano: 1d6(${vidaDado}) + ${RACES.Lycan.baseVida} = ${humanoHP} HP · Bestia: 1d6(${vidaDado}) + ${RACES.Lycan.bestia} = ${bestiaHP} HP`;
+  } else if (raza === 'Draconido') {
+    lycanDisp.style.display  = 'none';
+    normalDisp.style.display = 'block';
+    const zona = chipData['dracon-zona'];
+    const baseZona = zona === 'Si' ? 8 : zona === 'No' ? 6 : null;
+    if (baseZona !== null) {
+      vidaTotal = vidaDado + baseZona;
+      document.getElementById('vidaTotal').textContent = vidaTotal + ' HP';
+      document.getElementById('vidaBreakdown').textContent =
+        `1d6(${vidaDado}) + ${baseZona} (${zona === 'Si' ? 'zona afinidad' : 'fuera de zona'}) — fijado`;
+    } else {
+      document.getElementById('vidaTotal').textContent = '—';
+      document.getElementById('vidaBreakdown').textContent =
+        `1d6(${vidaDado}) + vida de zona — selecciona zona arriba`;
+    }
+  } else {
+    lycanDisp.style.display  = 'none';
+    normalDisp.style.display = 'block';
+    const base = RACES[raza] ? RACES[raza].baseVida : 0;
+    vidaTotal = vidaDado + base;
+    document.getElementById('vidaTotal').textContent = vidaTotal + ' HP';
+    document.getElementById('vidaBreakdown').textContent =
+      `1d6(${vidaDado}) + ${base} (base de raza) — fijado`;
+  }
+}
+
+function getVidaDisplay() {
+  const raza = document.getElementById('f-raza').value;
+
+  if (fichaMode === 'manual') {
+    const mv = document.getElementById('man-vida').value.trim();
+    if (raza === 'Lycan') {
+      const mb = document.getElementById('man-vida-bestia').value.trim();
+      return `${mv || '?'} HP (humano) / ${mb || '10'} HP (bestia)`;
+    }
+    return mv ? mv + ' HP' : '—';
+  }
+
+  if (!vidaRolled) return '—';
+
+  if (raza === 'Lycan') {
+    const hEl = document.getElementById('vidaHumano').textContent;
+    const bEl = document.getElementById('vidaBestia').textContent;
+    return `${hEl} (humano) / ${bEl} (bestia)`;
+  }
+
+  if (raza === 'Draconido') {
+    const zona = chipData['dracon-zona'];
+    const color = document.getElementById('f-dracon-color').value;
+    const baseZona = zona === 'Si' ? 8 : zona === 'No' ? 6 : null;
+    if (baseZona !== null) {
+      const total = vidaDado + baseZona;
+      return `${total} HP (1d6(${vidaDado}) + ${baseZona}${zona === 'Si' ? ' zona afinidad' : ' fuera de zona'}${color ? ' · ' + color : ''})`;
+    }
+    return `1d6(${vidaDado}) + zona pendiente`;
+  }
+
+  return vidaTotal ? vidaTotal + ' HP' : '—';
+}
+
+/* ══════════════════════════════════════════
+   MAGIC — MANUAL MODE
+═══════════════════════════════════════════ */
+function onManualMagicChange() {
+  const val = document.getElementById('man-afinidad').value;
+  const tipoWrap = document.getElementById('manTipoWrap');
+  tipoWrap.style.display = val === 'Si' ? 'block' : 'none';
+  if (val !== 'Si') document.getElementById('man-tipo').value = '';
+  updateManualMagicResult();
+}
+
+function updateManualMagicResult() {
+  const val = document.getElementById('man-afinidad').value;
+  const tipo = document.getElementById('man-tipo').value;
+  const box = document.getElementById('magicResultBox');
+  if (!val) { box.classList.remove('show'); return; }
+  if (val === 'No') {
+    document.getElementById('magicResultTitle').textContent = 'Sin Afinidad Mágica';
+    document.getElementById('magicResultDesc').textContent = 'El personaje no puede usar magia de manera natural. Puede convertirse en Relicario mediante objetos especiales.';
+    box.classList.add('show');
+    return;
+  }
+  if (val === 'Si' && tipo) {
+    const title = tipo === 'Portador' ? '✦ Portador' : '✦ Sintonizado';
+    const desc  = tipo === 'Portador'
+      ? '+2 WIL · +1 desgaste mágico · Comienza con una marca leve aleatoria.'
+      : 'Puede percibir anomalías naturales · Detecta rastros mágicos cercanos · Reduce en −1 la primera contaminación por escena.';
+    document.getElementById('magicResultTitle').textContent = title;
+    document.getElementById('magicResultDesc').textContent  = desc;
+    box.classList.add('show');
+  } else {
+    box.classList.remove('show');
+  }
+}
+
+/* ══════════════════════════════════════════
+   COIN FLIP — MAGIA (Generador)
+═══════════════════════════════════════════ */
+function flipCoin1() {
+  if (coin1Flipped || coin1Flipping) return;
+  coin1Flipping = true;
+  const result = rollD2();
+  const isCara = result === 1;
+  coin1Result = isCara ? 'Si' : 'No';
+  const finalRot = isCara ? 1800 : 1980;
+  const inner = document.getElementById('coin1Inner');
+  inner.style.setProperty('--final-rot', finalRot + 'deg');
+  document.getElementById('coin1Container').classList.add('flipping');
+  setTimeout(() => {
+    inner.style.transform = `rotateY(${finalRot}deg)`;
+    document.getElementById('coin1Container').classList.remove('flipping');
+    document.getElementById('coin1Result').textContent = isCara ? '⚜ Sí — Posee Afinidad' : '✕ No — Sin Afinidad';
+    coin1Flipped = true;
+    coin1Flipping = false;
+    if (isCara) {
+      document.getElementById('coinCol2').classList.remove('locked');
+    } else {
+      document.getElementById('magicResultTitle').textContent = 'Sin Afinidad Mágica';
+      document.getElementById('magicResultDesc').textContent = 'El personaje no puede usar magia de manera natural. Puede convertirse en Relicario mediante objetos especiales.';
+      document.getElementById('magicResultBox').classList.add('show');
+    }
+  }, 920);
+}
+
+function flipCoin2() {
+  if (!coin1Flipped || coin1Result !== 'Si' || coin2Flipped || coin2Flipping) return;
+  coin2Flipping = true;
+  const result = rollD2();
+  const isPortador = result === 1;
+  coin2Result = isPortador ? 'Portador' : 'Sintonizado';
+  const finalRot = isPortador ? 1800 : 1980;
+  const inner = document.getElementById('coin2Inner');
+  inner.style.setProperty('--final-rot', finalRot + 'deg');
+  document.getElementById('coin2Container').classList.add('flipping');
+  setTimeout(() => {
+    inner.style.transform = `rotateY(${finalRot}deg)`;
+    document.getElementById('coin2Container').classList.remove('flipping');
+    document.getElementById('coin2Result').textContent = isPortador ? 'P — Portador' : 'S — Sintonizado';
+    coin2Flipped = true;
+    coin2Flipping = false;
+    const title = isPortador ? '✦ Portador' : '✦ Sintonizado';
+    const desc  = isPortador
+      ? '+2 WIL · +1 desgaste mágico · Comienza con una marca leve aleatoria. Algo dentro del personaje ya fue alterado.'
+      : 'Puede percibir anomalías naturales · Detecta rastros mágicos cercanos · Reduce en −1 la primera contaminación por escena. El personaje no fuerza la realidad, simplemente escucha sus grietas.';
+    document.getElementById('magicResultTitle').textContent = title;
+    document.getElementById('magicResultDesc').textContent  = desc;
+    document.getElementById('magicResultBox').classList.add('show');
+  }, 920);
+}
+
+/* ══════════════════════════════════════════
+   INVENTORY HELPERS
+═══════════════════════════════════════════ */
+function getInventoryStrings() {
+  if (fichaMode === 'manual') {
+    const d = document.getElementById('man-mano-d').value.trim() || '—';
+    const i = document.getElementById('man-mano-i').value.trim() || '—';
+    const c = document.getElementById('man-cuerpo').value.trim() || '—';
+    return { manoDStr: d, manoIStr: i, cuerpoStr: c,
+             manoDCard: d, manoICard: i, cuerpoCard: c };
+  }
+
+  // Generador mode
+  const customRight = document.getElementById('custom-right').value.trim();
+  const customLeft  = document.getElementById('custom-left').value.trim();
+  const customBody  = document.getElementById('custom-body').value.trim();
+
+  function resolveWeapon(w, customVal, isBody) {
+    if (!w) return { str: '—', card: '—' };
+    let displayName = w.name;
+    if (w.category === 'custom' && customVal) displayName = customVal;
+
+    let statParts = [];
+    if (!isBody) {
+      if (w.dano && w.dano !== '—') statParts.push('Daño ' + w.dano);
+      if (w.def  && w.def  !== '—') statParts.push('Def '  + w.def);
+    } else {
+      if (w.vida && w.vida !== '—' && w.vida !== '+0') statParts.push(w.vida + ' HP');
+      if (w.def  && w.def  !== '—') statParts.push('Def '  + w.def);
+    }
+    const stats = statParts.length ? ' (' + statParts.join(', ') + ')' : '';
+    return { str: displayName + stats, card: displayName + stats };
+  }
+
+  const rD = resolveWeapon(selectedRight, customRight, false);
+  const rL = resolveWeapon(selectedLeft,  customLeft,  false);
+  const rB = resolveWeapon(selectedBody,  customBody,  true);
+
+  return { manoDStr: rD.str, manoIStr: rL.str, cuerpoStr: rB.str,
+           manoDCard: rD.card, manoICard: rL.card, cuerpoCard: rB.card };
+}
+
+/* ══════════════════════════════════════════
+   MAGIC STATE HELPERS
+═══════════════════════════════════════════ */
+function getMagicState() {
+  if (fichaMode === 'manual') {
+    const afinidad = document.getElementById('man-afinidad').value;
+    const tipo = document.getElementById('man-tipo').value;
+    return {
+      afinidad: afinidad === 'Si' ? 'Sí' : (afinidad === 'No' ? 'No' : null),
+      tipo: afinidad === 'Si' ? (tipo || null) : 'Ninguno',
+      coin1Result: afinidad,
+      coin2Result: tipo,
+    };
+  }
+  return {
+    afinidad: coin1Result === 'Si' ? 'Sí' : 'No',
+    tipo: coin1Result === 'Si' ? coin2Result : 'Ninguno',
+    coin1Result,
+    coin2Result,
+  };
+}
+
+/* ══════════════════════════════════════════
+   GENERATE SHEET
+═══════════════════════════════════════════ */
+function generateSheet() {
+  const errors = [];
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const origen = document.getElementById('f-origen').value;
+  const edad   = parseInt(document.getElementById('f-edad').value);
+  const raza   = document.getElementById('f-raza').value;
+  const {str,dex,wil} = getAttrs();
+
+  if (!nombre) errors.push('Nombre del personaje requerido.');
+  if (!origen) errors.push('Selecciona un origen.');
+  if (!raza)   errors.push('Selecciona una raza.');
+  if (isNaN(edad) || edad < 18) errors.push('La edad mínima es 18.');
+  if (str===null||dex===null||wil===null) errors.push('Completa todos los atributos (STR, DEX, WIL).');
+
+  if (fichaMode === 'generador') {
+    if (attrMode === 'roll' && diceRolled) {
+      const assigned = [str,dex,wil].filter(v=>v!==null).sort((a,b)=>a-b);
+      const poolSorted = [...diceResults].sort((a,b)=>a-b);
+      if (JSON.stringify(assigned) !== JSON.stringify(poolSorted)) {
+        errors.push('Los atributos asignados deben coincidir con los resultados de los dados.');
+      }
+      if ((new Set([
+            document.getElementById('assign-str').value,
+            document.getElementById('assign-dex').value,
+            document.getElementById('assign-wil').value
+          ])).size < 3 && diceResults[0]!==diceResults[1] && diceResults[1]!==diceResults[2]) {
+        errors.push('Cada atributo debe asignarse a un resultado diferente.');
+      }
+    }
+
+    // Vida validation for generador
+    if (!vidaRolled) errors.push('Tira el dado de vida antes de generar la ficha.');
+    if (raza === 'Draconido' && !chipData['dracon-zona']) errors.push('Indica si el Dracónido está en zona de afinidad.');
+
+    // Magic validation
+    if (!coin1Flipped) errors.push('Lanza la moneda de Afinidad Mágica (Paso 1).');
+    if (coin1Result === 'Si' && !coin2Flipped) errors.push('Lanza la moneda de Tipo Mágico (Paso 2).');
+
+    // Inventory validation
+    if (!selectedRight) errors.push('Selecciona un arma para la Mano Derecha.');
+    if (!selectedLeft)  errors.push('Selecciona equipo para la Mano Izquierda.');
+    if (!selectedBody)  errors.push('Selecciona equipamiento de cuerpo.');
+  } else {
+    // Manual mode: validate vida
+    const mv = document.getElementById('man-vida').value.trim();
+    if (!mv) errors.push('Ingresa el total de HP.');
+
+    // Manual magic validation
+    const manAf = document.getElementById('man-afinidad').value;
+    if (!manAf) errors.push('Indica si el personaje posee Afinidad Mágica.');
+    if (manAf === 'Si' && !document.getElementById('man-tipo').value) errors.push('Indica el Tipo mágico (Portador / Sintonizado).');
+
+    // Manual inventory
+    const md = document.getElementById('man-mano-d').value.trim();
+    const mi = document.getElementById('man-mano-i').value.trim();
+    const mc = document.getElementById('man-cuerpo').value.trim();
+    if (!md) errors.push('Completa la Mano Derecha en el inventario.');
+    if (!mi) errors.push('Completa la Mano Izquierda en el inventario.');
+    if (!mc) errors.push('Completa el equipo de Cuerpo en el inventario.');
+  }
+
+  const validMsg = document.getElementById('validMsg');
+  if (errors.length > 0) {
+    validMsg.textContent = '⚠ ' + errors.join(' · ');
+    validMsg.classList.add('show');
+    validMsg.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  validMsg.classList.remove('show');
+
+  // ── COLLECT DATA ──
+  const razaLabel = RACES[raza].label;
+  const magic     = getMagicState();
+  const afinidad  = magic.afinidad;
+  const tipo      = magic.tipo;
+  const vidaStr   = getVidaDisplay();
+  const inv       = getInventoryStrings();
+
+  // ── POPULATE CARD ──
+  document.getElementById('out-nombre').textContent  = nombre;
+  document.getElementById('out-origen').textContent  = origen;
+  document.getElementById('out-raza').textContent    = razaLabel;
+  document.getElementById('out-edad').textContent    = edad + ' años';
+  document.getElementById('out-str').textContent     = str;
+  document.getElementById('out-dex').textContent     = dex;
+  document.getElementById('out-wil').textContent     = wil;
+  document.getElementById('out-vida').textContent    = vidaStr;
+  document.getElementById('out-afinidad').textContent= afinidad;
+  document.getElementById('out-tipo').textContent    = tipo;
+  document.getElementById('outTipoRow').style.display = (!tipo || tipo === 'Ninguno') ? 'none' : 'flex';
+  document.getElementById('out-manoD').textContent   = inv.manoDCard;
+  document.getElementById('out-manoI').textContent   = inv.manoICard;
+  document.getElementById('out-cuerpo').textContent  = inv.cuerpoCard;
+  document.getElementById('out-mochila').textContent = document.getElementById('f-mochila').value.trim() || '—';
+  document.getElementById('out-pasado').textContent  = document.getElementById('f-pasado').value.trim() || '—';
+  document.getElementById('out-evento').textContent  = document.getElementById('f-evento').value.trim() || '—';
+  document.getElementById('out-objetivo').textContent= document.getElementById('f-objetivo').value.trim() || '—';
+
+  if (photoDataURL) {
+    document.getElementById('cardPhoto').src = photoDataURL;
+    document.getElementById('cardPhoto').classList.add('show');
+  } else {
+    document.getElementById('cardPhoto').classList.remove('show');
+  }
+  document.getElementById('cardCapture').classList.add('preview-show');
+
+  // ── TEXT OUTPUT ──
+  const magicLine = (afinidad === 'Sí' || magic.coin1Result === 'Si')
+    ? `│〘 Afinidad 〙\n╰► Sí\n│〘 Tipo 〙\n╰► ${tipo}`
+    : `│〘 Afinidad 〙\n╰► No\n│〘 Tipo 〙\n╰► Ninguno`;
+
+  const wilFinal = (magic.coin1Result === 'Si' || afinidad === 'Sí') && tipo === 'Portador' ? wil + 2 : wil;
+  const wilNote  = (magic.coin1Result === 'Si' || afinidad === 'Sí') && tipo === 'Portador' ? ` (+2 Portador = ${wilFinal})` : '';
+
+  const mochila = document.getElementById('f-mochila').value.trim() || '—';
+  const pasado  = document.getElementById('f-pasado').value.trim() || '—';
+  const evento  = document.getElementById('f-evento').value.trim() || '—';
+  const objetivo= document.getElementById('f-objetivo').value.trim() || '—';
+
+  const text = `( ⚜️ ) • ▬▬▬▬▬▬▬▬▬✧
+❛〘 F͟𝖎𝖈𝖍𝖆 d͟𝖊 P͟𝖊𝖗𝖘𝖔𝖓𝖆𝖏𝖊 〙❜
+╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+│〘 N͟𝖔𝖒𝖇𝖗𝖊 〙
+╰► ${nombre}
+│〘 R͟𝖆𝖟𝖆 〙
+╰► ${razaLabel}
+│〘 O͟𝖗𝖎𝖌𝖊𝖓 〙
+╰► ${origen}
+│〘 E͟𝖉𝖆𝖉 〙
+╰► ${edad} años
+│〘 N͟𝖎𝖛𝖊𝖑 〙
+╰► 1
+╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+
+•〘 A͟𝖙𝖗𝖎𝖇𝖚𝖙𝖔𝖘 〙•
+╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+│ •➤〘 S͟𝖙𝖗 〙${str}
+│ •➤〘 D͟𝖊𝖝 〙${dex}
+│ •➤〘 W͟𝖎𝖑 〙${wil}${wilNote}
+│ •➤〘 V͟𝖎𝖉𝖆〙${vidaStr}
+╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+
+•〘 E͟𝖘𝖙𝖆𝖉𝖔 M͟á𝖌𝖎𝖈𝖔 〙•
+╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+${magicLine}
+╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+
+•〘 I͟𝖓𝖛𝖊𝖓𝖙𝖆𝖗𝖎𝖔 〙•
+╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+│ •➤〘 M͟𝖆𝖓𝖔 D͟𝖊𝖗𝖊𝖈𝖍𝖆 〙${inv.manoDStr}
+│ •➤〘 M͟𝖆𝖓𝖔 I͟𝖟𝖖𝖚𝖎𝖊𝖗𝖉𝖆 〙${inv.manoIStr}
+│ •➤〘 C͟𝖚𝖊𝖗𝖕𝖔 〙${inv.cuerpoStr}
+│ •➤〘 M͟𝖔𝖈𝖍𝖎𝖑𝖆 〙${mochila}
+╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+
+•〘 H͟𝖎𝖘𝖙𝖔𝖗𝖎𝖆 〙•
+╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧
+│〘 P͟𝖆𝖘𝖆𝖉𝖔 〙
+╰► ${pasado}
+│〘 E͟𝖛𝖊𝖓𝖙𝖔 D͟𝖊𝖙𝖊𝖗𝖒𝖎𝖓𝖆𝖓𝖙𝖊 〙
+╰► ${evento}
+│〘 O͟𝖇𝖏𝖊𝖙𝖎𝖛𝖔 A͟𝖈𝖙𝖚𝖆𝖑 〙
+╰► ${objetivo}
+╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧`;
+
+  const textBox = document.getElementById('textOutput');
+  textBox.value = text;
+  textBox.classList.add('show');
+
+  // ── DICE EXTRA ──
+  let extraHtml = `<div class="dice-extra-title">▸ Registro de Tiradas</div>`;
+  if (fichaMode === 'generador' && attrMode === 'roll' && diceRolled) {
+    diceResults.forEach((v,i)=>{
+      extraHtml += `<div class="dice-extra-row">Tirada ${i+1}: resultado <strong>${v}</strong></div>`;
+    });
+    extraHtml += `<div class="dice-extra-row" style="margin-top:4px;">STR <strong>${str}</strong> · DEX <strong>${dex}</strong> · WIL <strong>${wil}</strong></div>`;
+  } else {
+    extraHtml += `<div class="dice-extra-row">Atributos ingresados manualmente.</div>`;
+  }
+  extraHtml += `<div class="dice-extra-row" style="margin-top:4px;">Afinidad Mágica: <strong>${afinidad}</strong>${tipo && tipo !== 'Ninguno' ? ' · Tipo: <strong>'+tipo+'</strong>' : ''}</div>`;
+  extraHtml += `<div class="dice-extra-row">Vida: <strong>${vidaStr}</strong></div>`;
+  const diceExtra = document.getElementById('diceExtra');
+  diceExtra.innerHTML = extraHtml;
+  diceExtra.classList.add('show');
+
+  document.getElementById('postButtons').style.display = 'flex';
+  document.getElementById('cardCapture').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ══════════════════════════════════════════
+   EXPORT
+═══════════════════════════════════════════ */
+function saveAsImage() {
+  const card = document.getElementById('cardCapture');
+  card.classList.add('exporting');
+  const nombre = document.getElementById('f-nombre').value.trim() || 'personaje';
+  htmlToImage.toJpeg(card, {
+    quality: 1, pixelRatio: 3, cacheBust: true,
+    backgroundColor: '#0d0a05',
+    style: {
+      fontFeatureSettings: '"kern" 1',
+      letterSpacing: '0',
+      wordSpacing: '0',
+      textRendering: 'optimizeLegibility',
+      WebkitFontSmoothing: 'antialiased'
+    }
+  }).then(function(dataUrl) {
+    const link = document.createElement('a');
+    link.download = `ficha_${nombre.replace(/\s+/g,'_').toLowerCase()}.jpg`;
+    link.href = dataUrl;
+    link.click();
+    card.classList.remove('exporting');
+  }).catch(function(err) {
+    console.error(err);
+    card.classList.remove('exporting');
+    alert('Error al generar imagen. Intenta de nuevo.');
+  });
+}
+
+function copyText() {
+  const text = document.getElementById('textOutput').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const notif = document.getElementById('copyNotif');
+    notif.classList.add('show');
+    setTimeout(() => notif.classList.remove('show'), 2200);
+  }).catch(() => {
+    document.getElementById('textOutput').select();
+    document.execCommand('copy');
+  });
+}
+</script>
+</body>
+</html>
